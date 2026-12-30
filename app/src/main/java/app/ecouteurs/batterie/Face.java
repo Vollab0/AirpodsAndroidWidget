@@ -118,6 +118,12 @@ final class Face {
         } else text(s.words.letter(i), cx, cy + d * .14f, d * .4f, true, Pen.CENTER, color);
     }
 
+    /** Les mêmes pictogrammes, pour l'écran de l'app. i : 0 gauche, 1 droite, 2 boîtier. d : taille de l'anneau qui l'entourerait. */
+    static void icon(Pen p, int i, float cx, float cy, float d, int color) {
+        Face f = new Face(p, new State());
+        if (i == BOX) f.box(cx, cy, d * .021f, color); else f.bud(cx, cy, d * .022f, i == LEFT ? 1 : -1, color);
+    }
+
     /** Un écouteur, pictogramme générique. side : 1 = gauche, -1 = droite. */
     private void bud(float cx, float cy, float u, int side, int color) {
         p.ellipse(cx - .6f * u * side, cy - 4.6f * u, 5.9f * u, 5.9f * u, color);

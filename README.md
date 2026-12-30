@@ -24,8 +24,9 @@ did not work well. This one does a single thing: a clean widget that stays up to
 - **Connection status**: a green dot when the AirPods are connected.
 - **Honest values**: a ring turns dark green when its last reading is old (15 minutes for the earbuds, 3 hours for the case).
 - **Four styles** for the center of the rings: icons, percentage, letters or 3D models.
+- **A clear app screen**: live preview, all the settings in one place, and a battery badge that turns orange if Android may freeze the widget.
 - **Adjustable background**, from fully transparent to solid.
-- **Six languages**: English by default, the others in **Language** at the bottom of the app.
+- **Six languages**: English by default, the others in **Language**, at the bottom of the app.
 - **Resizable**: the layout adapts, from a small strip to a large card.
 
 <p>
@@ -38,6 +39,10 @@ did not work well. This one does a single thing: a clean widget that stays up to
   <img src="docs/screenshots/sizes.png" alt="Three smaller sizes of the widget" width="480">
 </p>
 
+<p>
+  <img src="docs/screenshots/app.png" alt="The app: live preview, widget settings, device and language" width="300">
+</p>
+
 *These pictures are renderings with sample data.*
 
 ## Install
@@ -46,7 +51,7 @@ did not work well. This one does a single thing: a clean widget that stays up to
 2. Open it and allow your browser to install apps when Android asks. Play Protect may show a warning,
    because the app is not on the Play Store.
 3. In the app, tap **Allow Bluetooth**, then **Keep running in the background** so that Android does not freeze the widget.
-4. Put your AirPods in, wait for the levels, then tap **Add the widget**.
+4. Put your AirPods in, wait for the levels, then tap **Add to Home**.
 
 To update, install the new version over the old one: your settings are kept.
 
@@ -77,6 +82,7 @@ Plain Java, with **no external library**, only the Android APIs.
 | [`Face.java`](app/src/main/java/app/ecouteurs/batterie/Face.java) | Draws the widget: colors, rings, layouts |
 | [`BatteryWidget.java`](app/src/main/java/app/ecouteurs/batterie/BatteryWidget.java) | The home screen widget |
 | [`Words.java`](app/src/main/java/app/ecouteurs/batterie/Words.java) | Every text of the app, in the six languages |
+| [`Look.java`](app/src/main/java/app/ecouteurs/batterie/Look.java) | Draws the app screen: cards, icons, slider |
 | [`MainActivity.java`](app/src/main/java/app/ecouteurs/batterie/MainActivity.java) | The app: live preview and settings |
 | [`Store.java`](app/src/main/java/app/ecouteurs/batterie/Store.java), [`State.java`](app/src/main/java/app/ecouteurs/batterie/State.java) | The last known values and the settings |
 | [`tools/`](tools/) | Decoder tests, README pictures and the 3D models |

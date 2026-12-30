@@ -52,6 +52,19 @@ final class Words {
     String chooseEarbuds() { return t("Choose my earbuds", "Choisir mes écouteurs", "Elegir mis auriculares", "Meine Ohrhörer auswählen", "Scegli i miei auricolari", "Escolher meus fones"); }
     String language() { return t("Language", "Langue", "Idioma", "Sprache", "Lingua", "Idioma"); }
 
+    String widgetSettings() { return t("WIDGET SETTINGS", "RÉGLAGES DU WIDGET", "AJUSTES DEL WIDGET", "WIDGET-EINSTELLUNGEN", "IMPOSTAZIONI DEL WIDGET", "AJUSTES DO WIDGET"); }
+    String preferences() { return t("DEVICE & PREFERENCES", "APPAREIL ET PRÉFÉRENCES", "DISPOSITIVO Y PREFERENCIAS", "GERÄT & EINSTELLUNGEN", "DISPOSITIVO E PREFERENZE", "DISPOSITIVO E PREFERÊNCIAS"); }
+    String addHint() { return t("Place battery rings on your home screen", "Place les anneaux sur ton écran d’accueil", "Coloca los anillos en tu pantalla de inicio", "Akku-Ringe auf dem Startbildschirm", "Metti gli anelli nella schermata Home", "Coloque os anéis na tela inicial"); }
+    String add() { return t("Add to Home", "Ajouter", "Añadir", "Hinzufügen", "Aggiungi", "Adicionar"); }
+    String centerHint() { return t("Choose between icons, percentages, letters or 3D", "Icônes, pourcentages, lettres ou 3D", "Iconos, porcentajes, letras o 3D", "Symbole, Prozent, Buchstaben oder 3D", "Icone, percentuali, lettere o 3D", "Ícones, porcentagens, letras ou 3D"); }
+    String icon() { return t("Icon", "Icône", "Icono", "Symbol", "Icona", "Ícone"); }
+    String backgroundHint() { return t("Adjust widget card opacity", "Règle l’opacité de la carte", "Ajusta la opacidad de la tarjeta", "Deckkraft der Karte anpassen", "Regola l’opacità della scheda", "Ajuste a opacidade do cartão"); }
+    String earbudsHint() { return t("Select your connected device", "Sélectionne ton appareil", "Selecciona tu dispositivo", "Wähle dein Gerät", "Seleziona il tuo dispositivo", "Selecione seu dispositivo"); }
+    String allowHint() { return t("Needed to read the battery", "Nécessaire pour lire la batterie", "Necesario para leer la batería", "Nötig, um den Akku zu lesen", "Serve per leggere la batteria", "Necessário para ler a bateria"); }
+    String keepHint() { return t("Stops Android from freezing the widget", "Évite qu’Android fige le widget", "Evita que Android congele el widget", "Damit Android das Widget nicht einfriert", "Evita che Android blocchi il widget", "Evita que o Android congele o widget"); }
+    String unrestricted() { return t("Runs in the background", "Tourne en arrière-plan", "Activa en segundo plano", "Läuft im Hintergrund", "Attiva in background", "Ativo em segundo plano"); }
+    String appSettings() { return t("App settings", "Réglages de l’app", "Ajustes de la app", "App-Einstellungen", "Impostazioni dell’app", "Configurações do app"); }
+
     String needsBluetooth() { return t("Allow Bluetooth to read the battery of your earbuds.", "Autorise le Bluetooth pour lire la batterie de tes écouteurs.", "Permite el Bluetooth para leer la batería de tus auriculares.", "Erlaube Bluetooth, um den Akkustand deiner Ohrhörer zu lesen.", "Consenti il Bluetooth per leggere la batteria dei tuoi auricolari.", "Permita o Bluetooth para ler a bateria dos seus fones."); }
     String bluetoothOff() { return t("Bluetooth is turned off on this phone.", "Le Bluetooth du téléphone est coupé.", "El Bluetooth del teléfono está desactivado.", "Bluetooth ist auf diesem Handy ausgeschaltet.", "Il Bluetooth del telefono è disattivato.", "O Bluetooth do telefone está desligado."); }
     String searching() { return t("Searching… Open the case near the phone, or put your earbuds in.", "Recherche… Ouvre le boîtier près du téléphone, ou mets tes écouteurs.", "Buscando… Abre el estuche cerca del teléfono o ponte los auriculares.", "Suche läuft… Öffne das Case in der Nähe des Handys oder setze die Ohrhörer ein.", "Ricerca… Apri la custodia vicino al telefono o indossa gli auricolari.", "Procurando… Abra o estojo perto do telefone ou coloque os fones."); }
@@ -71,10 +84,7 @@ final class Words {
     String percentage() { return t("Percentage", "Pourcentage", "Porcentaje", "Prozent", "Percentuale", "Porcentagem"); }
     String letters() { return t("Letters L and R", "Lettres G et D", "Letras I y D", "Buchstaben L und R", "Lettere S e D", "Letras E e D"); }
     String models() { return t("3D models", "Modèles 3D", "Modelos 3D", "3D-Modelle", "Modelli 3D", "Modelos 3D"); }
-    String backgroundTitle() { return t("Widget background", "Fond du widget", "Fondo del widget", "Widget-Hintergrund", "Sfondo del widget", "Fundo do widget"); }
-    String opacity(int v) { return t("Opacity: ", "Opacité : ", "Opacidad: ", "Deckkraft: ", "Opacità: ", "Opacidade: ") + percent(v); }
     String automatic() { return t("Automatic detection", "Détection automatique", "Detección automática", "Automatische Erkennung", "Rilevamento automatico", "Detecção automática"); }
     String myEarbuds() { return t("My earbuds", "Mes écouteurs", "Mis auriculares", "Meine Ohrhörer", "I miei auricolari", "Meus fones"); }
-    String apply() { return t("Apply", "Appliquer", "Aplicar", "Übernehmen", "Applica", "Aplicar"); }
     String cancel() { return t("Cancel", "Annuler", "Cancelar", "Abbrechen", "Annulla", "Cancelar"); }
 }
