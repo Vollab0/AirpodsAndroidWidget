@@ -1,7 +1,6 @@
 # Build output
 build/
 *.apk
-!download/AirpodsAndroidWidget.apk
 *.idsig
 
 # Signing key: never publish it

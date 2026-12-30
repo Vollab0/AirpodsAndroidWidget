@@ -3,8 +3,8 @@
 An Android widget that shows the battery of **AirPods Pro 2**: left, right, case, and whether they are connected.
 No ads, no account, no internet access.
 
-**[⬇ Download the APK](https://github.com/Vollab0/AirpodsAndroidWidget/raw/main/download/AirpodsAndroidWidget.apk)**
-(version 1.6, Android 8 or later, about 240 KB). The app is in **French**.
+**[⬇ Download the APK](https://github.com/Vollab0/AirpodsAndroidWidget/releases/latest/download/AirpodsAndroidWidget.apk)**
+([latest version](../../releases/latest), Android 8 or later, about 240 KB). The app is in **French**.
 
 <p>
   <img src="docs/screenshots/widget.png" alt="The widget: three green rings for the left earbud, the right earbud and the case, with their battery level" width="560">
@@ -41,7 +41,7 @@ did not work well. This one does a single thing: a clean widget that stays up to
 
 ## Install
 
-1. On your phone, download [`AirpodsAndroidWidget.apk`](https://github.com/Vollab0/AirpodsAndroidWidget/raw/main/download/AirpodsAndroidWidget.apk).
+1. On your phone, download [`AirpodsAndroidWidget.apk`](https://github.com/Vollab0/AirpodsAndroidWidget/releases/latest/download/AirpodsAndroidWidget.apk).
 2. Open it and allow your browser to install apps when Android asks. Play Protect may show a warning,
    because the app is not on the Play Store.
 3. In the app, tap **Autoriser le Bluetooth**, then **Laisser tourner en arrière-plan** so that Android does not freeze the widget.
