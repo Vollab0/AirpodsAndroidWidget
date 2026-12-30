@@ -102,10 +102,9 @@ Without them, the APK is signed with a temporary key: it installs, but cannot up
 
 ### Publishing a version
 
-1. Increase `versionCode` and `versionName` in `app/src/main/AndroidManifest.xml` and push to `main`.
-2. In the [Actions](../../actions/workflows/android.yml) tab, open **Run workflow** and confirm on `main`. Pushing a tag such as `v1.7` does the same.
-
+Increase `versionCode` and `versionName` in `app/src/main/AndroidManifest.xml` and push to `main`: that is all.
 GitHub Actions runs the tests, builds the signed APK and attaches it to a new [release](../../releases).
+A push that keeps the same version is built but not published.
 
 ## Known limitations
 
