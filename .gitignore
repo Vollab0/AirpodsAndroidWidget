@@ -1,0 +1,14 @@
+# Build output
+build/
+*.apk
+!download/AirpodsAndroidWidget.apk
+*.idsig
+
+# Signing key: never publish it
+*.jks
+*.keystore
+
+# Local configuration
+.idea/
+*.iml
+.DS_Store

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- clipToOutline : le lanceur garde l'arrondi du dessin au lieu d'imposer le sien (Android 12 et plus). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:clipToOutline="true"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/face" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitCenter" android:importantForAccessibility="no" />
+</FrameLayout>
