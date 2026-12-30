@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch: # the "Run workflow" button: publishes the version written in the manifest
 
 permissions:
   contents: read
@@ -15,6 +16,7 @@ jobs:
     permissions:
       contents: write # to attach the APK to releases
     env:
+      PUBLISH: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
       # The certificate of the official APK: a version signed with another key could not update it
       CERTIFICATE: a3805cb0abda32d182155df974b646efb5a947bdff451c4aa5702536a584cfc2
     steps:
@@ -30,14 +32,21 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends zip aapt apksigner zipalign dalvik-exchange libandroid-23-java android-framework-res
 
-      - name: Check that the tag matches the version
-        if: github.ref_type == 'tag'
+      - name: Check the version to publish
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' app/src/main/AndroidManifest.xml)
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
             echo "::error::The tag is $GITHUB_REF_NAME but versionName is $version."
             exit 1
           fi
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "::error::v$version is already published: increase versionCode and versionName first."
+            exit 1
+          fi
+          echo "VERSION=v$version" >> "$GITHUB_ENV"
 
       - name: Test the decoder
         run: ./preview.sh
@@ -55,7 +64,7 @@ jobs:
               echo "::error::KEYSTORE_BASE64 is not the key of the official APK."
               exit 1
             fi
-          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+          elif [ "$PUBLISH" = true ]; then
             echo "::error::A release must be signed: add the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets."
             exit 1
           else
@@ -71,7 +80,7 @@ jobs:
           path: build/AirpodsAndroidWidget.apk
 
       - name: Publish the release
-        if: github.ref_type == 'tag'
+        if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/AirpodsAndroidWidget.apk --title "AirPods Android Widget $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$VERSION" build/AirpodsAndroidWidget.apk --target "$GITHUB_SHA" --title "AirPods Android Widget $VERSION" --generate-notes
