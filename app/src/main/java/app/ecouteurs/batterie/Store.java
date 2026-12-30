@@ -11,6 +11,8 @@ final class Store {
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("etat", Context.MODE_PRIVATE); }
 
+    static Words words(Context c) { return Words.of(prefs(c).getString("language", "en")); }
+
     static boolean connected(Context c) { return prefs(c).getBoolean("connected", false); }
 
     static void setConnected(Context c, boolean on) { prefs(c).edit().putBoolean("connected", on).apply(); }
@@ -38,6 +40,7 @@ final class Store {
     static State read(Context c) {
         SharedPreferences s = prefs(c);
         State o = new State();
+        o.words = words(c);
         o.style = s.getInt("centre", State.ICONS);
         o.opacity = s.getInt("fond", 85);
         o.ready = Radio.allowed(c);

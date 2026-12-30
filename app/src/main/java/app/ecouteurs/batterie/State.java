@@ -13,14 +13,15 @@ final class State {
     /** Vrai quand la valeur est la dernière connue, et non une lecture récente. */
     boolean leftOld, rightOld, boxOld;
 
-    String status() { return !ready ? "À configurer" : connected ? "Connectés" : "Non connectés"; }
+    Words words = Words.of("en");
+
+    String status() { return !ready ? words.toSetUp() : connected ? words.connected() : words.notConnected(); }
 
     String spoken() {
-        return status() + ". Gauche " + say(left, leftCharging) + ", droite " + say(right, rightCharging)
-                + ", boîtier " + say(box, boxCharging) + ".";
+        return status() + ". " + say(0, left, leftCharging) + ", " + say(1, right, rightCharging) + ", " + say(2, box, boxCharging) + ".";
     }
 
-    private static String say(int v, boolean charging) {
-        return v < 0 ? "inconnu" : v + " %" + (charging ? " en charge" : "");
+    private String say(int i, int v, boolean charging) {
+        return words.name(i) + " " + (v < 0 ? words.unknown() : words.percent(v) + (charging ? " " + words.charging() : ""));
     }
 }

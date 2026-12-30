@@ -27,7 +27,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
-import android.text.format.DateUtils;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -46,6 +45,7 @@ public final class MainActivity extends Activity {
     private TextView note, allow, background, battery, widget, choose, style, ground;
     private BluetoothLeScanner scanner;
     private boolean dark;
+    private Words w;
 
     private final ScanCallback live = new ScanCallback() {
         @Override public void onScanResult(int type, ScanResult r) {
@@ -69,12 +69,13 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        w = Store.words(this);
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(dp(20), dp(28), dp(20), dp(28));
 
-        TextView title = text("Batterie", 32, dark ? 0xFFFFFFFF : 0xFF1C1C1E);
+        TextView title = text(w.title(), 32, dark ? 0xFFFFFFFF : 0xFF1C1C1E);
         title.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         col.addView(title);
         preview = new Preview(this);
@@ -86,13 +87,15 @@ public final class MainActivity extends Activity {
         n.setMargins(dp(4), dp(12), dp(4), dp(12));
         col.addView(note, n);
 
-        allow = row(col, "Autoriser le Bluetooth", new Runnable() { public void run() { requestPermissions(Radio.permissions(), 1); } });
-        background = row(col, "Autoriser en arrière-plan", new Runnable() { public void run() { askBackground(); } });
-        widget = row(col, "Ajouter le widget", new Runnable() { public void run() { pin(); } });
-        battery = row(col, "Laisser tourner en arrière-plan", new Runnable() { public void run() { unrestrict(); } });
-        style = row(col, "Changer le centre des anneaux", new Runnable() { public void run() { style(); } });
-        ground = row(col, "Transparence du fond", new Runnable() { public void run() { ground(); } });
-        choose = row(col, "Choisir mes écouteurs", new Runnable() { public void run() { choose(); } });
+        allow = row(col, w.allow(), new Runnable() { public void run() { requestPermissions(Radio.permissions(), 1); } });
+        background = row(col, w.allowBackground(), new Runnable() { public void run() { askBackground(); } });
+        widget = row(col, w.addWidget(), new Runnable() { public void run() { pin(); } });
+        battery = row(col, w.keepRunning(), new Runnable() { public void run() { unrestrict(); } });
+        style = row(col, w.changeCenter(), new Runnable() { public void run() { style(); } });
+        ground = row(col, w.background(), new Runnable() { public void run() { ground(); } });
+        choose = row(col, w.chooseEarbuds(), new Runnable() { public void run() { choose(); } });
+        // « Language » reste lisible, quelle que soit la langue choisie.
+        row(col, w.index() == 0 ? w.language() : w.language() + " · Language", new Runnable() { public void run() { language(); } });
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(col);
@@ -135,12 +138,12 @@ public final class MainActivity extends Activity {
         preview.set(s);
         long at = Store.prefs(this).getLong("at", 0);
         String t;
-        if (!s.ready) t = "Autorise le Bluetooth pour lire la batterie de tes écouteurs.";
-        else if (!Radio.isOn(this)) t = "Le Bluetooth du téléphone est coupé.";
-        else if (at == 0) t = "Recherche… Ouvre le boîtier près du téléphone, ou mets tes écouteurs.";
-        else if (System.currentTimeMillis() - at < 60000) t = "Lu à l’instant";
-        else t = "Dernière lecture : " + DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
-        if (s.ready && at != 0 && (s.box < 0 || s.boxOld)) t += "\nPour le boîtier : ouvre-le près du téléphone avec un écouteur dedans.";
+        if (!s.ready) t = w.needsBluetooth();
+        else if (!Radio.isOn(this)) t = w.bluetoothOff();
+        else if (at == 0) t = w.searching();
+        else if (System.currentTimeMillis() - at < 60000) t = w.justNow();
+        else t = w.lastRead(System.currentTimeMillis() - at);
+        if (s.ready && at != 0 && (s.box < 0 || s.boxOld)) t += "\n" + w.caseHint();
         if (!t.contentEquals(note.getText())) note.setText(t);
         visible(allow, !s.ready);
         visible(background, s.ready && Build.VERSION.SDK_INT == 30 && !Radio.has(this, "android.permission.ACCESS_BACKGROUND_LOCATION"));
@@ -163,22 +166,34 @@ public final class MainActivity extends Activity {
                     .invoke(m, new ComponentName(this, BatteryWidget.class), null, null);
             if (Boolean.TRUE.equals(ok)) return;
         } catch (Exception e) { Log.w(Radio.TAG, e); }
-        Toast.makeText(this, "Appuie longuement sur l’écran d’accueil, puis Widgets.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, w.addByHand(), Toast.LENGTH_LONG).show();
     }
 
     private void style() {
         final int[] styles = {State.ICONS, State.NUMBERS, State.LETTERS, State.OBJECTS};
         int now = 0;
         for (int i = 0; i < styles.length; i++) if (styles[i] == Store.read(this).style) now = i;
-        new AlertDialog.Builder(this).setTitle("Au centre des anneaux")
-                .setSingleChoiceItems(new String[]{"Icônes", "Pourcentage", "Lettres G et D", "Modèles 3D"}, now, new DialogInterface.OnClickListener() {
+        new AlertDialog.Builder(this).setTitle(w.centerTitle())
+                .setSingleChoiceItems(new String[]{w.icons(), w.percentage(), w.letters(), w.models()}, now, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface dialog, int i) {
                         Store.prefs(MainActivity.this).edit().putInt("centre", styles[i]).apply();
                         dialog.dismiss();
                         BatteryWidget.refresh(MainActivity.this);
                         show();
                     }
-                }).setNegativeButton("Annuler", null).show();
+                }).setNegativeButton(w.cancel(), null).show();
+    }
+
+    private void language() {
+        new AlertDialog.Builder(this).setTitle(w.language())
+                .setSingleChoiceItems(Words.LANGUAGES, w.index(), new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface dialog, int i) {
+                        Store.prefs(MainActivity.this).edit().putString("language", Words.CODES[i]).apply();
+                        dialog.dismiss();
+                        BatteryWidget.refresh(MainActivity.this);
+                        recreate();
+                    }
+                }).setNegativeButton(w.cancel(), null).show();
     }
 
     private void ground() {
@@ -187,10 +202,10 @@ public final class MainActivity extends Activity {
         final int before = Store.read(this).opacity;
         bar.setMax(100);
         bar.setProgress(before);
-        label.setText("Opacité : " + before + " %");
+        label.setText(w.opacity(before));
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar b, int v, boolean user) {
-                label.setText("Opacité : " + v + " %");
+                label.setText(w.opacity(v));
                 State s = Store.read(MainActivity.this);
                 s.opacity = v;
                 preview.set(s);
@@ -205,14 +220,14 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.topMargin = dp(12);
         box.addView(bar, p);
-        new AlertDialog.Builder(this).setTitle("Fond du widget").setView(box)
-                .setPositiveButton("Appliquer", new DialogInterface.OnClickListener() {
+        new AlertDialog.Builder(this).setTitle(w.backgroundTitle()).setView(box)
+                .setPositiveButton(w.apply(), new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface dialog, int which) {
                         Store.prefs(MainActivity.this).edit().putInt("fond", bar.getProgress()).apply();
                         BatteryWidget.refresh(MainActivity.this);
                         show();
                     }
-                }).setNegativeButton("Annuler", null).show();
+                }).setNegativeButton(w.cancel(), null).show();
     }
 
     private void unrestrict() {
@@ -227,7 +242,7 @@ public final class MainActivity extends Activity {
 
     private void choose() {
         final List<String> names = new ArrayList<>(), addresses = new ArrayList<>();
-        names.add("Détection automatique");
+        names.add(w.automatic());
         addresses.add(null);
         String chosen = Store.prefs(this).getString("device", null);
         int at = 0;
@@ -238,7 +253,7 @@ public final class MainActivity extends Activity {
             names.add(name == null ? d.getAddress() : name);
             addresses.add(d.getAddress());
         }
-        new AlertDialog.Builder(this).setTitle("Mes écouteurs")
+        new AlertDialog.Builder(this).setTitle(w.myEarbuds())
                 .setSingleChoiceItems(names.toArray(new String[0]), at, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface dialog, int i) {
                         Store.prefs(MainActivity.this).edit().putString("device", addresses.get(i)).apply();
@@ -246,7 +261,7 @@ public final class MainActivity extends Activity {
                         Radio.sync(MainActivity.this);
                         show();
                     }
-                }).setNegativeButton("Annuler", null).show();
+                }).setNegativeButton(w.cancel(), null).show();
     }
 
     // ---- Vues

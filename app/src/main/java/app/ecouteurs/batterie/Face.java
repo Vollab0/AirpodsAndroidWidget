@@ -6,7 +6,6 @@ final class Face {
     private static final int INK = 0xFFFAFAFA, TRACK = 0x24FFFFFF;
     private static final int GREEN = 0xFF45E06A, GREEN_DIM = 0xFF33713E, RED = 0xFFFF5A4F, RED_DIM = 0xFF8A3A34;
     private static final int LEFT = 0, RIGHT = 1, BOX = 2;
-    private static final String[] NAMES = {"Gauche", "Droite", "Boîtier"};
     private final Pen p;
     /** Fond très transparent : textes plus clairs et ombrés. */
     private final boolean clear;
@@ -43,7 +42,7 @@ final class Face {
             float cx = w * (.194f + .306f * i);
             ring(s, i, cx, y + d / 2, d);
             if (!inside) text(percent(s, i), cx, y + d + 16.5f * k, 13.5f * k, true, Pen.CENTER, tone(s, i));
-            text(NAMES[i], cx, y + d + (inside ? 18 : 30) * k, (inside ? 11.5f : 10.5f) * k, false, Pen.CENTER, soft);
+            text(s.words.name(i), cx, y + d + (inside ? 18 : 30) * k, (inside ? 11.5f : 10.5f) * k, false, Pen.CENTER, soft);
         }
     }
 
@@ -55,11 +54,12 @@ final class Face {
             float cx = pad + cw * (i % 2 + .5f), y = pad + ch * (i / 2) + (ch - d - 18) / 2;
             if (i < 3) {
                 ring(s, i, cx, y + d / 2, d);
-                caption(s, i, cx, y + d + 16, 13, Pen.CENTER);
+                caption(s, i, cx, y + d + 16, 13, Pen.CENTER, cw - 4);
             } else {
-                String a = !s.ready ? "Ouvrir" : s.connected ? "Connectés" : "Non";
-                String b = !s.ready ? "l’app" : s.connected ? null : "connectés";
-                float size = Math.min(11.5f, 11.5f * (cw - 2) / p.width("Connectés", 11.5f, false));
+                String[] lines = (!s.ready ? s.words.openApp() : s.connected ? s.words.connected() : s.words.notConnected().replace(' ', '\n')).split("\n");
+                String a = lines[0], b = lines.length > 1 ? lines[1] : null;
+                float size = fit(a, 11.5f, cw - 2);
+                if (b != null) size = Math.min(size, fit(b, 11.5f, cw - 2));
                 dot(s, cx, y + d / 2 - (b == null ? 0 : 5), 1.2f);
                 text(a, cx, y + d / 2 + (b == null ? 20 : 14), size, false, Pen.CENTER, soft);
                 if (b != null) text(b, cx, y + d / 2 + 27, size, false, Pen.CENTER, soft);
@@ -75,23 +75,26 @@ final class Face {
         for (int i = 0; i < 3; i++) {
             float mid = pad + cell * (i + .5f);
             if (beside) {
-                float tw = s.style == State.NUMBERS ? p.width(NAMES[i], 12, false) : p.width(percent(s, i), 14, true), x = mid - (d + 7 + tw) / 2;
+                float tw = s.style == State.NUMBERS ? p.width(s.words.name(i), Math.min(12, fit(s.words.name(i), 12, cell - d - 10)), false) : p.width(percent(s, i), 14, true), x = mid - (d + 7 + tw) / 2;
                 ring(s, i, x + d / 2, h / 2, d);
-                caption(s, i, x + d + 7, h / 2 + 5, 14, Pen.LEFT);
+                caption(s, i, x + d + 7, h / 2 + 5, 14, Pen.LEFT, cell - d - 10);
             } else {
                 float y = (h - d - 16) / 2, size = Math.min(12, 12 * (cell - 3) / p.width("100 %", 12, true));
                 ring(s, i, mid, y + d / 2, d);
-                caption(s, i, mid, y + d + 14, size, Pen.CENTER);
+                caption(s, i, mid, y + d + 14, size, Pen.CENTER, cell - 4);
             }
         }
         dot(s, w - 12, 12, 1);
     }
 
     /** Le texte près de l'anneau : le nom si le pourcentage est au centre, sinon le pourcentage. */
-    private void caption(State s, int i, float x, float y, float size, int align) {
-        if (s.style == State.NUMBERS) text(NAMES[i], x, y, size * .86f, false, align, soft);
+    private void caption(State s, int i, float x, float y, float size, int align, float room) {
+        if (s.style == State.NUMBERS) text(s.words.name(i), x, y, fit(s.words.name(i), size * .86f, room), false, align, soft);
         else text(percent(s, i), x, y, size, true, align, tone(s, i));
     }
+
+    /** La taille voulue, ou moins si le texte dépasse la place. */
+    private float fit(String t, float size, float room) { return Math.min(size, size * room / p.width(t, size, false)); }
 
     private void center(State s, int i, float cx, float cy, float d) {
         int v = value(s, i), color = tone(s, i);
@@ -112,7 +115,7 @@ final class Face {
             float u = d * .01f;
             bar(cx - 2 * u, cy, 34 * u, 20 * u, 5.5f * u, color);
             bar(cx + 18.5f * u, cy, 3.4f * u, 8 * u, 1.6f * u, color);
-        } else text(i == LEFT ? "G" : "D", cx, cy + d * .14f, d * .4f, true, Pen.CENTER, color);
+        } else text(s.words.letter(i), cx, cy + d * .14f, d * .4f, true, Pen.CENTER, color);
     }
 
     /** Un écouteur, pictogramme générique. side : 1 = gauche, -1 = droite. */
@@ -184,6 +187,6 @@ final class Face {
     private static float bolt(float stroke) { return Math.max(stroke * 1.3f, 6.5f) / 10; }
     private static int value(State s, int i) { return i == LEFT ? s.left : i == RIGHT ? s.right : s.box; }
     private static boolean old(State s, int i) { return i == LEFT ? s.leftOld : i == RIGHT ? s.rightOld : s.boxOld; }
-    private static String percent(State s, int i) { return value(s, i) < 0 ? "–" : value(s, i) + " %"; }
+    private static String percent(State s, int i) { return value(s, i) < 0 ? "–" : s.words.percent(value(s, i)); }
     private int tone(State s, int i) { return value(s, i) < 0 ? soft : INK; }
 }

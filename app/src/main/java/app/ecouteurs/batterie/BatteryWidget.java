@@ -37,7 +37,7 @@ public final class BatteryWidget extends AppWidgetProvider {
         State s = Store.read(c);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         v.setImageViewBitmap(R.id.face, paint(c, s, w, h));
-        v.setContentDescription(android.R.id.background, "Écouteurs. " + s.spoken());
+        v.setContentDescription(android.R.id.background, s.words.earbuds() + ". " + s.spoken());
         v.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         m.updateAppWidget(id, v);

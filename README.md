@@ -4,7 +4,7 @@ An Android widget that shows the battery of **AirPods Pro 2**: left, right, case
 No ads, no account, no internet access.
 
 **[⬇ Download the APK](https://github.com/Vollab0/AirpodsAndroidWidget/releases/latest/download/AirpodsAndroidWidget.apk)**
-([latest version](../../releases/latest), Android 8 or later, about 240 KB). The app is in **French**.
+([latest version](../../releases/latest), Android 8 or later, about 250 KB). Available in **English, French, Spanish, German, Italian and Portuguese**.
 
 <p>
   <img src="docs/screenshots/widget.png" alt="The widget: three green rings for the left earbud, the right earbud and the case, with their battery level" width="560">
@@ -25,6 +25,7 @@ did not work well. This one does a single thing: a clean widget that stays up to
 - **Honest values**: a ring turns dark green when its last reading is old (15 minutes for the earbuds, 3 hours for the case).
 - **Four styles** for the center of the rings: icons, percentage, letters or 3D models.
 - **Adjustable background**, from fully transparent to solid.
+- **Six languages**: English by default, the others in **Language** at the bottom of the app.
 - **Resizable**: the layout adapts, from a small strip to a large card.
 
 <p>
@@ -44,12 +45,12 @@ did not work well. This one does a single thing: a clean widget that stays up to
 1. On your phone, download [`AirpodsAndroidWidget.apk`](https://github.com/Vollab0/AirpodsAndroidWidget/releases/latest/download/AirpodsAndroidWidget.apk).
 2. Open it and allow your browser to install apps when Android asks. Play Protect may show a warning,
    because the app is not on the Play Store.
-3. In the app, tap **Autoriser le Bluetooth**, then **Laisser tourner en arrière-plan** so that Android does not freeze the widget.
-4. Put your AirPods in, wait for the levels, then tap **Ajouter le widget**.
+3. In the app, tap **Allow Bluetooth**, then **Keep running in the background** so that Android does not freeze the widget.
+4. Put your AirPods in, wait for the levels, then tap **Add the widget**.
 
 To update, install the new version over the old one: your settings are kept.
 
-If you renamed your AirPods and they are not detected, pick them in **Choisir mes écouteurs**.
+If you renamed your AirPods and they are not detected, pick them in **Choose my earbuds**.
 
 **No level for the case?** AirPods only send it when at least one earbud is in the case.
 Put one in and leave the lid open near the phone for about ten seconds.
@@ -75,6 +76,7 @@ Plain Java, with **no external library**, only the Android APIs.
 | [`SystemReceiver.java`](app/src/main/java/app/ecouteurs/batterie/SystemReceiver.java), [`ScanReceiver.java`](app/src/main/java/app/ecouteurs/batterie/ScanReceiver.java) | React to connections and to the messages received in the background |
 | [`Face.java`](app/src/main/java/app/ecouteurs/batterie/Face.java) | Draws the widget: colors, rings, layouts |
 | [`BatteryWidget.java`](app/src/main/java/app/ecouteurs/batterie/BatteryWidget.java) | The home screen widget |
+| [`Words.java`](app/src/main/java/app/ecouteurs/batterie/Words.java) | Every text of the app, in the six languages |
 | [`MainActivity.java`](app/src/main/java/app/ecouteurs/batterie/MainActivity.java) | The app: live preview and settings |
 | [`Store.java`](app/src/main/java/app/ecouteurs/batterie/Store.java), [`State.java`](app/src/main/java/app/ecouteurs/batterie/State.java) | The last known values and the settings |
 | [`tools/`](tools/) | Decoder tests, README pictures and the 3D models |
@@ -108,6 +110,7 @@ A push that keeps the same version is built but not published.
 
 ## Known limitations
 
+- The translations were written by an AI and have not been reviewed by native speakers.
 - Only the AirPods Pro 2 are recognized (Lightning and USB-C).
 - Levels go in steps of 10%: that is all the public Bluetooth message contains.
 - If someone very close to you has the same model, the app may read theirs, because it keeps the strongest signal.

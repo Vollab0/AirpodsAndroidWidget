@@ -99,11 +99,28 @@ final class Apercu implements Pen {
         // L'image du sélecteur de widgets, sans fond d'écran
         sheet(new File(a[2], "widget_preview.png"), 340, 185, 1000 / 340f, false, new Object[][]{{ok, 0, 0, 340, 185, State.ICONS}});
         File d = new File(a[3]);
+        if (a.length > 4) languages(new File(a[4]));
         sheet(new File(d, "widget.png"), 400, 245, 3, true, new Object[][]{{ok, 30, 30, 340, 185, State.ICONS}});
         sheet(new File(d, "states.png"), 760, 225, 2, true, new Object[][]{{charge, 20, 20, 340, 185, State.ICONS}, {off, 400, 20, 340, 185, State.ICONS}});
         sheet(new File(d, "styles.png"), 760, 205, 2, true, new Object[][]{{ok, 20, 20, 165, 165, State.ICONS}, {ok, 205, 20, 165, 165, State.NUMBERS},
             {ok, 390, 20, 165, 165, State.LETTERS}, {ok, 575, 20, 165, 165, State.OBJECTS}});
         sheet(new File(d, "sizes.png"), 565, 205, 2, true, new Object[][]{{ok, 20, 20, 165, 165, State.ICONS}, {ok, 205, 20, 340, 72, State.ICONS}, {ok, 205, 112, 165, 73, State.ICONS}});
+    }
+
+    /** Contrôle visuel : chaque langue, dans les mises en page les plus serrées. */
+    static void languages(File out) throws Exception {
+        Object[][] v = new Object[Words.CODES.length * 6][];
+        for (int i = 0; i < Words.CODES.length; i++) {
+            State on = st(true, 100, 80, 50), off = st(false, 70, 70, 20), none = st(false, -1, -1, -1), wide = st(false, 100, 80, 50), strip = st(true, 100, 80, 50), tiny = st(true, 100, 80, 50);
+            none.ready = false;
+            State[] all = {wide, on, off, none, strip, tiny};
+            int[][] box = {{10, 340, 185}, {360, 150, 150}, {520, 150, 150}, {680, 150, 150}, {840, 310, 72}, {840, 120, 70}};
+            for (int n = 0; n < 6; n++) {
+                all[n].words = Words.of(Words.CODES[i]);
+                v[6 * i + n] = new Object[]{all[n], box[n][0], 10 + 195 * i + (n == 5 ? 82 : 0), box[n][1], box[n][2], n == 0 ? State.LETTERS : State.NUMBERS};
+            }
+        }
+        sheet(out, 1160, 10 + 195 * Words.CODES.length, 1.4f, true, v);
     }
 
     /** Une planche : { état, x, y, largeur, hauteur, style }. */
