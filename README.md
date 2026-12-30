@@ -94,6 +94,23 @@ KEYSTORE=$PWD/my-key.jks KEYPASS=your-password ./build.sh
 The result is `build/AirpodsAndroidWidget.apk`. The key that signs the official APK is not in the repository, so a version you build
 yourself cannot be installed over an official one: uninstall it first.
 
+### Signing on GitHub
+
+GitHub Actions tests and builds the APK at each push. To sign it with the official key, create two secrets in
+*Settings → Secrets and variables → Actions*: `KEYSTORE_BASE64` (the base64-encoded `.jks` file) and `KEYSTORE_PASSWORD`.
+Without them, the APK is signed with a temporary key: it installs, but cannot update an official version.
+
+### Publishing a version
+
+Increase `versionCode` and `versionName` in `app/src/main/AndroidManifest.xml`, then push a tag with the same version:
+
+```bash
+git tag v1.7
+git push origin v1.7
+```
+
+GitHub Actions runs the tests, builds the signed APK and attaches it to a new [release](../../releases).
+
 ## Known limitations
 
 - Only the AirPods Pro 2 are recognized (Lightning and USB-C).

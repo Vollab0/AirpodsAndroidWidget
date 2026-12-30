@@ -1,0 +1,77 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # to attach the APK to releases
+    env:
+      # The certificate of the official APK: a version signed with another key could not update it
+      CERTIFICATE: a3805cb0abda32d182155df974b646efb5a947bdff451c4aa5702536a584cfc2
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install the build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends zip aapt apksigner zipalign dalvik-exchange libandroid-23-java android-framework-res
+
+      - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' app/src/main/AndroidManifest.xml)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but versionName is $version."
+            exit 1
+          fi
+
+      - name: Test the decoder
+        run: ./preview.sh
+
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          export KEYSTORE="$RUNNER_TEMP/key.jks"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+            KEYPASS="$KEYSTORE_PASSWORD" ./build.sh
+            if ! apksigner verify --print-certs build/AirpodsAndroidWidget.apk | grep -q "$CERTIFICATE"; then
+              echo "::error::KEYSTORE_BASE64 is not the key of the official APK."
+              exit 1
+            fi
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "::error::A release must be signed: add the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets."
+            exit 1
+          else
+            echo "::warning::No signing key: this APK uses a temporary key and cannot update the official one."
+            keytool -genkeypair -keystore "$KEYSTORE" -storepass temporary -alias app -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Temporary"
+            KEYPASS=temporary ./build.sh
+          fi
+          rm -f "$KEYSTORE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirpodsAndroidWidget
+          path: build/AirpodsAndroidWidget.apk
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/AirpodsAndroidWidget.apk --title "AirPods Android Widget $GITHUB_REF_NAME" --generate-notes
